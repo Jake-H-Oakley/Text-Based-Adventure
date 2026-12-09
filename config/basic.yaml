@@ -1,0 +1,4 @@
+items:
+  lantern:   { name: brass lantern, description: The batteries are charged. }
+  rusty_key: { name: rusty key, description: Might open something. }
+
