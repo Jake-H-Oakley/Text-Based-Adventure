@@ -1,4 +1,19 @@
 items:
-  lantern:   { name: brass lantern, description: The batteries are charged. }
-  rusty_key: { name: rusty key, description: Might open something. }
+  lantern: { name: 'brass lantern', description: 'The batteries are charged.' }
+  rusty_key: { name: 'rusty key', description: 'Might open something.' }
 
+rooms:
+  cellar: {
+    name: 'cellar',
+    short_description: 'Dank cellar',
+    long_description: 'Cold, dank cellar.',
+    exits: {N: crawlspace, E: none},
+    items: [lantern]
+  }
+  crawlspace: {
+    name: 'crawlspace',
+    short_description: 'A narrow crawlspace',
+    long_description: 'A narrow crawlspace. Several rocks are jutting out.',
+    exits: {S: cellar},
+    items: []
+  }
