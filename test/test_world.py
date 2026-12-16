@@ -46,6 +46,12 @@ def test_take_item_from_current_room():
         world.pick_up('axe')
     assert 'axe' in e.value.args[0]
 
+def test_lookup_troll():
+    world = load_world(str(BASIC_CONFIG))
+    npcs = world.rooms['cave'].non_playable_characters
+    assert len(npcs) == 1
+    assert world.non_playable_characters[npcs[0]].health == 20.0
+
 
 def test_missing_file_raises():
     with pytest.raises(FileNotFoundError):

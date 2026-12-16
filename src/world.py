@@ -32,6 +32,7 @@ class Room:
     long_description: str
     exits: dict[str, str]
     items: list[str]
+    non_playable_characters: list[str]
 
     def pick_up(self, item: str):
         if item in self.items:
@@ -39,6 +40,17 @@ class Room:
             return item
         else:
             return None
+
+@dataclass
+class Npc:
+    id: str
+    name: str
+    description: str
+    health: float
+    skill: float
+    damage: float
+    aggressive: bool
+    # drops: list[str]
 
 @dataclass
 class Player:
@@ -51,6 +63,7 @@ class World:
     rooms: dict[str, Room]
     current_room: Room
     player: Player
+    non_playable_characters: dict[str, Npc]
 
     def describe_room(self, room: Room, full: bool = False) -> str:
         desc = room.name
@@ -84,9 +97,10 @@ def load_world(path: str) -> World:
     # items = [Item(k, **v) for k, v in raw.get("items", {}).items()]
     items = {k: Item(k, **v) for k, v in raw.get("items", {}).items()}  # Might be better in a Dict, not sure
     rooms = {k: Room(k, **v) for k, v in raw.get("rooms", {}).items()}
+    npcs = {k: Npc(k, **v) for k, v in raw.get("npcs", {}).items()}
     initial_room = rooms[raw.get("initial_room")]
     log.info(f"Loaded {len(items)} items from {path}")
-    return World(items=items, rooms=rooms, current_room=initial_room, player=Player([]))
+    return World(items=items, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
 
 
 if __name__ == "__main__":

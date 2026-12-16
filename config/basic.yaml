@@ -7,15 +7,35 @@ rooms:
     name: 'cellar',
     short_description: 'Dank cellar',
     long_description: 'Cold, dank cellar.',
-    exits: {N: crawlspace, E: none},
-    items: [lantern]
+    exits: { N: crawlspace, E: cave },
+    items: [ lantern ],
+    non_playable_characters: [ ]
   }
   crawlspace: {
     name: 'crawlspace',
     short_description: 'A narrow crawlspace',
     long_description: 'A narrow crawlspace. Several rocks are jutting out.',
-    exits: {S: cellar},
-    items: []
+    exits: { S: cellar },
+    items: [ ],
+    non_playable_characters: [ ]
+  }
+  cave: {
+    name: 'cave',
+    short_description: 'A dark cave',
+    long_description: 'A dark cave. Several stalctites hang overhead.',
+    exits: { W: cellar },
+    items: [ ],
+    non_playable_characters: [ troll ]
   }
 
 initial_room: 'cellar'
+
+npcs:
+  troll: {
+    name: 'troll',
+    description: 'An angry troll',
+    health: 20.0,
+    skill: 1.0,
+    damage: 5.0,
+    aggressive: True,
+  }
