@@ -17,3 +17,5 @@ rooms:
     exits: {S: cellar},
     items: []
   }
+
+initial_room: 'cellar'
