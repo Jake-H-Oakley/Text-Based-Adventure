@@ -2,7 +2,9 @@ from dataclasses import dataclass, field
 import yaml
 import logging
 from enum import Enum
+
 log = logging.getLogger(__name__)
+
 
 class Direction(Enum):
     north = 'N'
@@ -14,11 +16,13 @@ class Direction(Enum):
     southwest = 'SW'
     northwest = 'NW'
 
+
 @dataclass(frozen=True)
 class Item:
     id: str
     name: str
     description: str
+
 
 @dataclass(frozen=True)
 class Room:
@@ -28,13 +32,40 @@ class Room:
     long_description: str
     exits: dict[str, str]
     items: list[str]
+    non_playable_characters: list[str]
+
+    def pick_up(self, item: str):
+        if item in self.items:
+            self.items.remove(item)
+            return item
+        else:
+            return None
+
+@dataclass
+class Npc:
+    id: str
+    name: str
+    description: str
+    health: float
+    skill: float
+    damage: float
+    aggressive: bool
+    # drops: list[str]
+
+@dataclass
+class Player:
+    inventory: list[Item]
+
 
 @dataclass
 class World:
     items: dict[str, Item]
-    rooms: list[Room]
+    rooms: dict[str, Room]
+    current_room: Room
+    player: Player
+    non_playable_characters: dict[str, Npc]
 
-    def describe_room(self, room:Room, full:bool=False) -> str:
+    def describe_room(self, room: Room, full: bool = False) -> str:
         desc = room.name
         if not full:
             desc += f'\n{room.short_description}'
@@ -42,7 +73,7 @@ class World:
             desc += f'\n{room.long_description}'
 
         if room.exits:
-            desc += f'\nThere are exits to the: {', '.join([Direction(d).name for d in room.exits.keys()])}'
+            desc += f'\nThere are exits to the: {', '.join(Direction(d).name for d in room.exits)}'
 
         if room.items:
             desc += f'\nThe room contains:'
@@ -51,16 +82,26 @@ class World:
 
         return desc
 
+    def pick_up(self, item: str) -> Item:
+        i = self.current_room.pick_up(item)
+        if i:
+            self.player.inventory.append(self.items[i])
+            return self.items[i]
+
+        raise ValueError(f'There is no {item} in the room.')
 
 def load_world(path: str) -> World:
     with open(path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
 
-    #items = [Item(k, **v) for k, v in raw.get("items", {}).items()]
-    items = {k: Item(k, **v) for k, v in raw.get("items", {}).items()} # Might be better in a Dict, not sure
-    rooms = [Room(k, **v) for k, v in raw.get("rooms", {}).items()]
+    # items = [Item(k, **v) for k, v in raw.get("items", {}).items()]
+    items = {k: Item(k, **v) for k, v in raw.get("items", {}).items()}  # Might be better in a Dict, not sure
+    rooms = {k: Room(k, **v) for k, v in raw.get("rooms", {}).items()}
+    npcs = {k: Npc(k, **v) for k, v in raw.get("npcs", {}).items()}
+    initial_room = rooms[raw.get("initial_room")]
     log.info(f"Loaded {len(items)} items from {path}")
-    return World(items=items, rooms=rooms)
+    return World(items=items, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
+
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)

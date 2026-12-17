@@ -8,26 +8,50 @@ ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
 
 
-def test_loads_basic_config(caplog):
+def test_loads_basic_config():
     world = load_world(str(BASIC_CONFIG))
     assert len(world.items) >= 2
     assert world.items['lantern'].name == "brass lantern"
 
-def test_loads_rooms(caplog):
+def test_loads_rooms():
     world = load_world(str(BASIC_CONFIG))
     assert len(world.rooms) >= 2
-    assert world.rooms[0].name == "cellar"
-    assert 'N' in world.rooms[0].exits
-    assert world.rooms[0].exits['N'] == 'crawlspace'
-    assert 'lantern' in world.rooms[0].items
+    assert world.rooms['cellar'].name == "cellar"
+    assert 'N' in world.rooms['cellar'].exits
+    assert world.rooms['cellar'].exits['N'] == 'crawlspace'
+    assert 'lantern' in world.rooms['cellar'].items
 
-def test_describe_room(caplog):
+def test_describe_room():
     world = load_world(str(BASIC_CONFIG))
-    short_desc = world.describe_room(world.rooms[0]).lower()
-    long_desc = world.describe_room(world.rooms[0], True).lower()
+    short_desc = world.describe_room(world.rooms['cellar']).lower()
+    long_desc = world.describe_room(world.rooms['cellar'], True).lower()
     assert 'cold' in long_desc
     assert 'cold' not in short_desc
     assert 'north' in short_desc and long_desc
+
+def test_take_item():
+    world = load_world(str(BASIC_CONFIG))
+    cellar = world.rooms['cellar']
+    assert cellar.pick_up('lantern')
+    assert not cellar.pick_up('dagger')
+    assert not cellar.pick_up('lantern')
+
+def test_take_item_from_current_room():
+    world = load_world(str(BASIC_CONFIG))
+    assert len(world.player.inventory) == 0
+    lantern = world.pick_up('lantern')
+    assert lantern.name == 'brass lantern'
+    assert lantern in world.player.inventory
+    with pytest.raises(ValueError) as e:
+        world.pick_up('axe')
+    assert 'axe' in e.value.args[0]
+
+def test_lookup_troll():
+    world = load_world(str(BASIC_CONFIG))
+    npcs = world.rooms['cave'].non_playable_characters
+    assert len(npcs) == 1
+    assert world.non_playable_characters[npcs[0]].health == 20.0
+
 
 def test_missing_file_raises():
     with pytest.raises(FileNotFoundError):
