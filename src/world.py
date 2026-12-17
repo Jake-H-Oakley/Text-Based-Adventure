@@ -34,10 +34,16 @@ class Room:
     items: list[str]
     non_playable_characters: list[str]
 
-    def pick_up(self, item: str):
+    def pick_up(self, item: str) -> str | None:
         if item in self.items:
             self.items.remove(item)
             return item
+        else:
+            return None
+
+    def navigate(self, direction : Direction) -> str | None:
+        if direction.value in self.exits:
+            return self.exits[direction.value]
         else:
             return None
 
@@ -87,8 +93,16 @@ class World:
         if i:
             self.player.inventory.append(self.items[i])
             return self.items[i]
+        else:
+            raise ValueError(f'There is no {item} in the room.')
 
-        raise ValueError(f'There is no {item} in the room.')
+    def navigate(self, direction : Direction):
+        new_room = self.current_room.navigate(direction)
+        if new_room:
+            self.current_room = self.rooms[new_room]
+        else:
+            raise ValueError(f'You cannot go {direction.name} from here.')
+
 
 def load_world(path: str) -> World:
     with open(path, encoding="utf-8") as f:

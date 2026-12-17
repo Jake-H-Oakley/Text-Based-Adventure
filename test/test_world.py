@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from world import load_world
+from world import *
 
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
@@ -51,6 +51,14 @@ def test_lookup_troll():
     npcs = world.rooms['cave'].non_playable_characters
     assert len(npcs) == 1
     assert world.non_playable_characters[npcs[0]].health == 20.0
+
+def test_navigate():
+    world = load_world(str(BASIC_CONFIG))
+    world.navigate(Direction.north)
+    assert world.current_room.name == 'crawlspace'
+    with pytest.raises(ValueError) as e:
+        world.navigate(Direction.north)
+    assert 'go north from' in e.value.args[0]
 
 
 def test_missing_file_raises():
