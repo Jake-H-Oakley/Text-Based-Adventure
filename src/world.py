@@ -7,14 +7,15 @@ log = logging.getLogger(__name__)
 
 
 class Direction(Enum):
-    north = 'N'
-    east = 'E'
-    south = 'S'
-    west = 'W'
-    northeast = 'NE'
-    southeast = 'SE'
-    southwest = 'SW'
-    northwest = 'NW'
+    north = 'n'
+    east = 'e'
+    south = 's'
+    west = 'w'
+    northeast = 'ne'
+    southeast = 'se'
+    southwest = 'sw'
+    northwest = 'nw'
+    #Add up and down
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,9 @@ class Room:
             return item
         else:
             return None
+
+    def drop_item(self, item: str):
+        self.items.append(item)
 
     def navigate(self, direction : Direction) -> str | None:
         if direction.value in self.exits:
@@ -95,6 +99,17 @@ class World:
             return self.items[i]
         else:
             raise ValueError(f'There is no {item} in the room.')
+
+    def drop_item(self, item: str) -> Item:
+        if item in self.items:
+            current_item = self.items[item]
+            if current_item in self.player.inventory:
+                self.current_room.drop_item(item)
+                self.player.inventory.remove(current_item)
+                return current_item
+        if item == 'all':
+            raise ValueError ('You are not holding anything.')
+        raise ValueError(f'There is no {item} in your inventory.')
 
     def navigate(self, direction : Direction):
         new_room = self.current_room.navigate(direction)

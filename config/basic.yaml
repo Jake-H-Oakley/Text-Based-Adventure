@@ -7,7 +7,7 @@ rooms:
     name: 'cellar',
     short_description: 'Dank cellar',
     long_description: 'Cold, dank cellar.',
-    exits: { N: crawlspace, E: cave },
+    exits: { n: crawlspace, e: cave },
     items: [ lantern ],
     non_playable_characters: [ ]
   }
@@ -15,15 +15,15 @@ rooms:
     name: 'crawlspace',
     short_description: 'A narrow crawlspace',
     long_description: 'A narrow crawlspace. Several rocks are jutting out.',
-    exits: { S: cellar },
-    items: [ ],
+    exits: { s: cellar },
+    items: [ rusty_key ],
     non_playable_characters: [ ]
   }
   cave: {
     name: 'cave',
     short_description: 'A dark cave',
     long_description: 'A dark cave. Several stalctites hang overhead.',
-    exits: { W: cellar },
+    exits: { w: cellar },
     items: [ ],
     non_playable_characters: [ troll ]
   }

@@ -17,8 +17,8 @@ def test_loads_rooms():
     world = load_world(str(BASIC_CONFIG))
     assert len(world.rooms) >= 2
     assert world.rooms['cellar'].name == "cellar"
-    assert 'N' in world.rooms['cellar'].exits
-    assert world.rooms['cellar'].exits['N'] == 'crawlspace'
+    assert 'n' in world.rooms['cellar'].exits
+    assert world.rooms['cellar'].exits['n'] == 'crawlspace'
     assert 'lantern' in world.rooms['cellar'].items
 
 def test_describe_room():
