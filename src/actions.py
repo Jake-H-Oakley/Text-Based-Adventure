@@ -1,6 +1,8 @@
 from world import *
 from world import Item
 
+#Todo: Externalise stop words
+stop_words: set[str] = {'at', 'of', 'a', 'the'}
 
 class Action:
     def understands(self, raw_text: str, tokens: list[str]) -> bool:
@@ -29,6 +31,7 @@ class PickUp(Action):
     def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
         world.pick_up(tokens[1])
         return f'Picked up {tokens[1]}' #Todo: change to item name rather than token
+                                        #Todo: take all command
 
 class Drop(Action):
 
@@ -56,11 +59,22 @@ class CheckInventory(Action):
         else:
             return "You are not carrying anything."
 
+class LookAround(Action):
+    def understands(self, raw_text: str, tokens: list[str]) -> bool:
+        return len(tokens) > 0 and (tokens[0] == 'examine' or tokens[0] == 'look')
+
+    def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
+        if len(tokens) == 1:
+            return world.describe_room(world.current_room, True)
+        else:
+            return 'To do'
+
 all_actions: list[Action] = [
     Movement(),
     PickUp(),
     Drop(),
     CheckInventory(),
+    LookAround(),
 ]
 
 def find_handler(raw_text: str, tokens: list[str]) -> Action:
@@ -68,7 +82,7 @@ def find_handler(raw_text: str, tokens: list[str]) -> Action:
 
 def handle(raw_text: str, world: World) -> str:
     raw_text = raw_text.lower()
-    tokens = [token for token in raw_text.strip().split(' ') if token]
+    tokens = [token for token in raw_text.strip().split(' ') if token and token not in stop_words]
     try:
         return find_handler(raw_text, tokens).perform(raw_text, tokens, world)
 

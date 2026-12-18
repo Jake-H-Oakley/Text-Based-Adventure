@@ -74,9 +74,13 @@ class World:
     current_room: Room
     player: Player
     non_playable_characters: dict[str, Npc]
+    visited_rooms: set[str] = field(default_factory = lambda: set())
 
     def describe_room(self, room: Room, full: bool = False) -> str:
         desc = room.name
+        if room.id not in self.visited_rooms:
+            self.visited_rooms.add(room.id)
+            full = True
         if not full:
             desc += f'\n{room.short_description}'
         if full:
@@ -89,6 +93,14 @@ class World:
             desc += f'\nThe room contains:'
             for item in room.items:
                 desc += f'\n\t{self.items[item].name}'
+
+        if room.non_playable_characters:
+            if len(room.non_playable_characters) > 1:
+                desc += f'\nThere is a: '
+                for character in room.non_playable_characters:
+                    desc += f'\n\t{self.non_playable_characters[character].name}.'
+            else:
+                desc += f'\nThere is a {self.non_playable_characters[room.non_playable_characters[0]].name}.'
 
         return desc
 

@@ -8,6 +8,7 @@ BASIC_CONFIG = ROOT / "config" / "basic.yaml"
 
 def main():
     world = load_world(str(BASIC_CONFIG))
+    print(handle('look', world))
     text = ''
     while text != 'exit':
         text = input('> ')

@@ -55,3 +55,12 @@ def test_drop_all():
     handle('take rusty_key', world)
     handle('drop all', world)
     assert len(world.player.inventory) == 0
+
+def test_stop_words():
+    world = load_world(str(BASIC_CONFIG))
+    handle('take the lantern', world)
+    assert world.items['lantern'] in world.player.inventory
+
+def test_look():
+    world = load_world(str(BASIC_CONFIG))
+    assert 'Cold' in handle('look', world)

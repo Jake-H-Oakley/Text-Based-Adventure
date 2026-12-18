@@ -26,8 +26,9 @@ def test_describe_room():
     short_desc = world.describe_room(world.rooms['cellar']).lower()
     long_desc = world.describe_room(world.rooms['cellar'], True).lower()
     assert 'cold' in long_desc
-    assert 'cold' not in short_desc
     assert 'north' in short_desc and long_desc
+    desc = world.describe_room(world.rooms['cave'], True).lower()
+    assert 'troll' in desc
 
 def test_take_item():
     world = load_world(str(BASIC_CONFIG))
@@ -59,7 +60,6 @@ def test_navigate():
     with pytest.raises(ValueError) as e:
         world.navigate(Direction.north)
     assert 'go north from' in e.value.args[0]
-
 
 def test_missing_file_raises():
     with pytest.raises(FileNotFoundError):
