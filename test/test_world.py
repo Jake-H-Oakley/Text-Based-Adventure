@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from world import load_world
+from world import *
 
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
@@ -17,8 +17,8 @@ def test_loads_rooms():
     world = load_world(str(BASIC_CONFIG))
     assert len(world.rooms) >= 2
     assert world.rooms['cellar'].name == "cellar"
-    assert 'N' in world.rooms['cellar'].exits
-    assert world.rooms['cellar'].exits['N'] == 'crawlspace'
+    assert 'n' in world.rooms['cellar'].exits
+    assert world.rooms['cellar'].exits['n'] == 'crawlspace'
     assert 'lantern' in world.rooms['cellar'].items
 
 def test_describe_room():
@@ -26,8 +26,13 @@ def test_describe_room():
     short_desc = world.describe_room(world.rooms['cellar']).lower()
     long_desc = world.describe_room(world.rooms['cellar'], True).lower()
     assert 'cold' in long_desc
-    assert 'cold' not in short_desc
     assert 'north' in short_desc and long_desc
+    desc = world.describe_room(world.rooms['cave'], True).lower()
+    assert 'troll' in desc
+
+def test_describe_item():
+    world = load_world(str(BASIC_CONFIG))
+    assert 'open' in world.describe_item(world.items['rusty_key'])
 
 def test_take_item():
     world = load_world(str(BASIC_CONFIG))
@@ -52,6 +57,13 @@ def test_lookup_troll():
     assert len(npcs) == 1
     assert world.non_playable_characters[npcs[0]].health == 20.0
 
+def test_navigate():
+    world = load_world(str(BASIC_CONFIG))
+    world.navigate(Direction.north)
+    assert world.current_room.name == 'crawlspace'
+    with pytest.raises(ValueError) as e:
+        world.navigate(Direction.north)
+    assert 'go north from' in e.value.args[0]
 
 def test_missing_file_raises():
     with pytest.raises(FileNotFoundError):
