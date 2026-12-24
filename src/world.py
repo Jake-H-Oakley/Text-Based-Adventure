@@ -104,6 +104,9 @@ class World:
 
         return desc
 
+    def describe_item(self, item: Item) -> str:
+        return f'{item.name}\n{item.description}'
+
     def pick_up(self, item: str) -> Item:
         i = self.current_room.pick_up(item)
         if i:

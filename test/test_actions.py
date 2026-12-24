@@ -64,3 +64,4 @@ def test_stop_words():
 def test_look():
     world = load_world(str(BASIC_CONFIG))
     assert 'Cold' in handle('look', world)
+    assert 'batteries' in handle('look at lantern', world)

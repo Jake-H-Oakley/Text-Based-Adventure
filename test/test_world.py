@@ -30,6 +30,10 @@ def test_describe_room():
     desc = world.describe_room(world.rooms['cave'], True).lower()
     assert 'troll' in desc
 
+def test_describe_item():
+    world = load_world(str(BASIC_CONFIG))
+    assert 'open' in world.describe_item(world.items['rusty_key'])
+
 def test_take_item():
     world = load_world(str(BASIC_CONFIG))
     cellar = world.rooms['cellar']

@@ -66,8 +66,9 @@ class LookAround(Action):
     def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
         if len(tokens) == 1:
             return world.describe_room(world.current_room, True)
-        else:
-            return 'To do'
+        if len(tokens) == 2 and tokens[1] in world.items and (tokens[1] in world.current_room.items or world.items[tokens[1]] in world.player.inventory):
+            return world.describe_item(world.items[tokens[1]])
+        return 'To do'
 
 all_actions: list[Action] = [
     Movement(),
