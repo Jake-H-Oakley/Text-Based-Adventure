@@ -24,6 +24,10 @@ class Item:
     name: str
     description: str
 
+@dataclass(frozen=True)
+class Weapon(Item):
+    level_multiplier: float
+    damage_multiplier: float
 
 @dataclass(frozen=True)
 class Room:
@@ -55,21 +59,35 @@ class Room:
 class Npc:
     id: str
     name: str
-    description: str
+    description_full: str
+    description_wounded: str
+    description_dead: str
     health: float
-    skill: float
+    level: float
     damage: float
     aggressive: bool
     # drops: list[str]
+    health_wounded: float
+
+    def description(self):
+        if self.health <= 0.0:
+            return self.description_dead
+        elif 0.0 < self.health <= self.health_wounded:
+            return self.description_wounded
+        else:
+            return self.description_full
 
 @dataclass
 class Player:
     inventory: list[Item]
-
+    health: float = field(default_factory = lambda: 20.0)
+    level: float = field(default_factory = lambda: 5.0)
+    damage: float = field(default_factory = lambda: 4.0)
 
 @dataclass
 class World:
     items: dict[str, Item]
+    weapons: dict[str, Weapon]
     rooms: dict[str, Room]
     current_room: Room
     player: Player
@@ -98,9 +116,9 @@ class World:
             if len(room.non_playable_characters) > 1:
                 desc += f'\nThere is a: '
                 for character in room.non_playable_characters:
-                    desc += f'\n\t{self.non_playable_characters[character].name}.'
+                    desc += f'\n\t{self.non_playable_characters[character].description()}.'
             else:
-                desc += f'\nThere is a {self.non_playable_characters[room.non_playable_characters[0]].name}.'
+                desc += f'\nThere is a {self.non_playable_characters[room.non_playable_characters[0]].description()}.'
 
         return desc
 
@@ -139,12 +157,13 @@ def load_world(path: str) -> World:
         raw = yaml.safe_load(f)
 
     # items = [Item(k, **v) for k, v in raw.get("items", {}).items()]
-    items = {k: Item(k, **v) for k, v in raw.get("items", {}).items()}  # Might be better in a Dict, not sure
+    items = {k: Item(k, **v) for k, v in raw.get("items", {}).items()}
+    weapons = {k: Weapon(k, **v) for k, v in raw.get("weapons", {}).items()}  # Might be better in a Dict, not sure
     rooms = {k: Room(k, **v) for k, v in raw.get("rooms", {}).items()}
     npcs = {k: Npc(k, **v) for k, v in raw.get("npcs", {}).items()}
     initial_room = rooms[raw.get("initial_room")]
     log.info(f"Loaded {len(items)} items from {path}")
-    return World(items=items, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
+    return World(items=items | weapons, weapons=weapons, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
 
 
 if __name__ == "__main__":

@@ -12,9 +12,7 @@ def main():
     text = ''
     while text != 'exit':
         text = input('> ')
-        if text == 'exit':
-            exit()
-        else:
+        if text != 'exit':
             print(handle(text, world))
 
 

@@ -1,5 +1,6 @@
 from world import *
 from world import Item
+from combat import *
 
 #Todo: Externalise stop words
 stop_words: set[str] = {'at', 'of', 'a', 'the'}
@@ -68,7 +69,26 @@ class LookAround(Action):
             return world.describe_room(world.current_room, True)
         if len(tokens) == 2 and tokens[1] in world.items and (tokens[1] in world.current_room.items or world.items[tokens[1]] in world.player.inventory):
             return world.describe_item(world.items[tokens[1]])
-        return 'To do'
+        return 'To do' #Todo: Item not in room message
+
+class Attack(Action):
+    def understands(self, raw_text: str, tokens: list[str]) -> bool:
+        return len(tokens) > 0 and tokens[0] == 'attack'
+
+    def best_weapon(self, inventory: list[Item]) -> Weapon | None:
+        return max(
+            (item for item in inventory if isinstance(item, Weapon)),
+            key=lambda w: w.damage_multiplier + w.level_multiplier,
+            default=None
+        )
+
+    def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
+        if tokens[1] in world.current_room.non_playable_characters:
+            return basic_combat(world.player, world.non_playable_characters[tokens[1]],
+                                self.best_weapon(world.player.inventory)) + \
+                f'\n{world.non_playable_characters[tokens[1]].description()}'
+        return f'There is no {tokens[1]} in the room.'
+
 
 all_actions: list[Action] = [
     Movement(),
@@ -76,7 +96,9 @@ all_actions: list[Action] = [
     Drop(),
     CheckInventory(),
     LookAround(),
+    Attack(),
 ]
+#Todo: Make a different set of actions available when in combat
 
 def find_handler(raw_text: str, tokens: list[str]) -> Action:
     return next(action for action in all_actions if action.understands(raw_text, tokens))
