@@ -12,6 +12,7 @@ def test_loads_basic_config():
     world = load_world(str(BASIC_CONFIG))
     assert len(world.items) >= 2
     assert world.items['lantern'].name == "brass lantern"
+    assert 'antiquity' in world.items['sword'].description
 
 def test_loads_rooms():
     world = load_world(str(BASIC_CONFIG))
@@ -54,7 +55,7 @@ def test_take_item_from_current_room():
 def test_lookup_troll():
     world = load_world(str(BASIC_CONFIG))
     npcs = world.rooms['cave'].non_playable_characters
-    assert len(npcs) == 1
+    assert len(npcs) == 2
     assert world.non_playable_characters[npcs[0]].health == 20.0
 
 def test_navigate():

@@ -65,3 +65,22 @@ def test_look():
     world = load_world(str(BASIC_CONFIG))
     assert 'Cold' in handle('look', world)
     assert 'batteries' in handle('look at lantern', world)
+
+def test_attack():
+    world = load_world(str(BASIC_CONFIG))
+    handle('e', world)
+    world.player.level = 100000000
+    handle('attack troll', world)
+    assert world.non_playable_characters['troll'].health < 20.0
+    world.player.damage = 1000000000
+    handle('attack troll', world)
+    assert 'dead' in world.non_playable_characters['troll'].description()
+
+def test_weapons():
+    world = load_world(str(BASIC_CONFIG))
+    handle('take knife', world)
+    handle('n', world)
+    handle('take sword', world)
+    handle('s', world)
+    handle('e', world)
+    assert 'the ornate sword' in handle('attack troll', world)

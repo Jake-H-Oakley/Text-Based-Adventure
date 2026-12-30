@@ -2,13 +2,17 @@ items:
   lantern: { name: 'brass lantern', description: 'The batteries are charged.' }
   rusty_key: { name: 'rusty key', description: 'Might open something.' }
 
+weapons:
+  sword: { name: 'ornate sword', description: 'A sword of great antiquity.', level_multiplier: 1.0, damage_multiplier: 4.0}
+  knife: {name: 'old knife', description: 'An old knife with a worn blade.', level_multiplier: 1.1, damage_multiplier: 2.0}
+
 rooms:
   cellar: {
     name: 'cellar',
     short_description: 'Dank cellar',
     long_description: 'Cold, dank cellar.',
     exits: { n: crawlspace, e: cave },
-    items: [ lantern ],
+    items: [ lantern, knife ],
     non_playable_characters: [ ]
   }
   crawlspace: {
@@ -16,7 +20,7 @@ rooms:
     short_description: 'A narrow crawlspace',
     long_description: 'A narrow crawlspace. Several rocks are jutting out.',
     exits: { s: cellar },
-    items: [ rusty_key ],
+    items: [ rusty_key, sword ],
     non_playable_characters: [ ]
   }
   cave: {
@@ -25,7 +29,7 @@ rooms:
     long_description: 'A dark cave. Several stalctites hang overhead.',
     exits: { w: cellar },
     items: [ ],
-    non_playable_characters: [ troll ]
+    non_playable_characters: [ troll, assassin ]
   }
 
 initial_room: 'cellar'
@@ -33,9 +37,23 @@ initial_room: 'cellar'
 npcs:
   troll: {
     name: 'troll',
-    description: 'An angry troll',
+    description_full: 'An angry troll',
+    description_wounded: 'An injured troll',
+    description_dead: 'A dead troll',
     health: 20.0,
-    skill: 1.0,
-    damage: 5.0,
+    level: 1.0,
+    damage: 10.0,
     aggressive: True,
+    health_wounded: 10.0
+  }
+  assassin: {
+    name: 'assassin',
+    description_full: 'A robed assassin',
+    description_wounded: 'A bloodied assassin',
+    description_dead: "An assassin's corpse",
+    health: 10.0,
+    level: 3.0,
+    damage: 8.0,
+    aggressive: False,
+    health_wounded: 5.0
   }
