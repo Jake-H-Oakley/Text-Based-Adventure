@@ -32,9 +32,14 @@ class Movement(NoArgAction):
 class PickUp(SingArgAction):
 
     def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
-        world.pick_up(tokens[1])
-        return f'Picked up {tokens[1]}' #Todo: change to item name rather than token
-                                        #Todo: take all command
+        if tokens[1] == 'all' and len(world.current_room.items) > 0:
+            current_items = [item for item in world.current_room.items]
+            for item in current_items:
+                world.pick_up(item)
+            return f"Picked up \n\t{'\n\t'.join(item for item in current_items)}"
+        else:
+            world.pick_up(tokens[1])
+            return f'Picked up {tokens[1]}' #Todo: change to item name rather than token
 
 class Drop(SingArgAction):
 

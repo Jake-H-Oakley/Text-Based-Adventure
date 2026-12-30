@@ -30,6 +30,8 @@ class Weapon(Item):
     level_multiplier: float
     damage_multiplier: float
 
+#Todo: Class for objects- can be interacted with but not picked up.
+
 @dataclass(frozen=True)
 class Room:
     id: str
@@ -97,6 +99,7 @@ class World:
 
     def describe_room(self, room: Room, full: bool = False) -> str:
         desc = room.name
+        #Todo: Change so that full description describes whats in the room more nicely than a list.
         if room.id not in self.visited_rooms:
             self.visited_rooms.add(room.id)
             full = True
@@ -131,6 +134,8 @@ class World:
         if i:
             self.player.inventory.append(self.items[i])
             return self.items[i]
+        if item == 'all':
+            raise ValueError ('There is nothing to pick up.')
         else:
             raise ValueError(f'There is no {item} in the room.')
 
