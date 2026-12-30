@@ -23,6 +23,7 @@ class Item:
     id: str
     name: str
     description: str
+    #Todo: Multiple descriptions, weight, activation?
 
 @dataclass(frozen=True)
 class Weapon(Item):

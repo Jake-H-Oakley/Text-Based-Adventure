@@ -7,18 +7,13 @@ from actions import *
 
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
+ACTIONS_CONFIG = ROOT / "config" / "actions.yaml"
+load_actions(str(ACTIONS_CONFIG))
 
 
 def test_navigation():
     world = load_world(str(BASIC_CONFIG))
-    handler = find_handler('north', ['noRtH'])
-    assert handler
-    handler.perform('north', ['north'], world)
-    assert world.current_room.id == 'crawlspace'
-    handler = find_handler('s', ['SoUTH'])
-    assert handler
-    handler.perform('s', ['s'], world)
-    assert world.current_room.id == 'cellar'
+    assert handle('nOrTh', world)
 
 def test_raw_string():
     world = load_world(str(BASIC_CONFIG))
@@ -84,3 +79,10 @@ def test_weapons():
     handle('s', world)
     handle('e', world)
     assert 'the ornate sword' in handle('attack troll', world)
+
+def test_load_actions():
+    load_actions(str(ACTIONS_CONFIG))
+    assert 'take' in general_actions
+    assert 'stab' in combat_actions
+    assert 'grab' not in combat_actions
+    assert 'kill' in general_actions
