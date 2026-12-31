@@ -29,6 +29,10 @@ def test_pick_up():
     response = handle('take bat', world)
     assert 'bat in the' in response
     assert world.items['lantern'] in world.player.inventory
+    handle('n', world)
+    handle ('take all', world)
+    assert world.items['sword'] in world.player.inventory
+    assert 'nothing to pick' in handle('take all', world)
 
 def test_drop():
     world = load_world(str(BASIC_CONFIG))
