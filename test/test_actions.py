@@ -25,7 +25,7 @@ def test_raw_string():
 def test_pick_up():
     world = load_world(str(BASIC_CONFIG))
     response = handle('take lantern', world)
-    assert 'up lantern' in response
+    assert 'up brass lantern' in response
     response = handle('take bat', world)
     assert 'bat in the' in response
     assert world.items['lantern'] in world.player.inventory
@@ -82,6 +82,7 @@ def test_weapons():
     handle('take sword', world)
     handle('s', world)
     handle('e', world)
+    world.non_playable_characters['troll'].level = 0.001
     assert 'the ornate sword' in handle('attack troll', world)
 
 def test_load_actions():

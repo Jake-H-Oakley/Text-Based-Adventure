@@ -8,6 +8,8 @@ from actions import *
 
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
+ACTIONS_CONFIG = ROOT / "config" / "actions.yaml"
+load_actions(str(ACTIONS_CONFIG))
 
 def test_alternate_descriptions():
     world = load_world(str(BASIC_CONFIG))

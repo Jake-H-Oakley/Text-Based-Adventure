@@ -19,7 +19,7 @@ class NoArgAction(Action):
 
 class SingArgAction(Action):
     def understands(self, raw_text: str, tokens: list[str]) -> bool:
-        return len(tokens) == 2
+        return len(tokens) == 2 #Todo: Must be compatible with typing full names (e.g. 'ornate sword').
 
 class Movement(NoArgAction):
     def __init__(self):
@@ -34,12 +34,12 @@ class PickUp(SingArgAction):
     def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
         if tokens[1] == 'all' and len(world.current_room.items) > 0:
             current_items = [item for item in world.current_room.items]
-            for item in current_items:
-                world.pick_up(item)
-            return f"Picked up \n\t{'\n\t'.join(item for item in current_items)}"
+            items = [world.pick_up(item) for item in current_items]
+            return f"Picked up \n\t{'\n\t'.join(item.name for item in items)}"
+
         else:
-            world.pick_up(tokens[1])
-            return f'Picked up {tokens[1]}' #Todo: change to item name rather than token
+            item = world.pick_up(tokens[1])
+            return f'Picked up {item.name}'
 
 class Drop(SingArgAction):
 
@@ -50,7 +50,7 @@ class Drop(SingArgAction):
                 world.drop_item(item.id)
             return f"Dropped \n\t{'\n\t'.join(item.name for item in current_items)}"
         else:
-            current_item = world.drop_item(tokens[1]) #Todo: change to item name rather than token
+            current_item = world.drop_item(tokens[1])
             return f'Dropped {current_item.name}'
 
 class CheckInventory(NoArgAction):
@@ -68,9 +68,13 @@ class LookAround(Action):
     def perform(self, raw_text: str, tokens: list[str], world: World) -> str:
         if len(tokens) == 1:
             return world.describe_room(world.current_room, True)
-        if len(tokens) == 2 and tokens[1] in world.items and (tokens[1] in world.current_room.items or world.items[tokens[1]] in world.player.inventory):
-            return world.describe_item(world.items[tokens[1]])
-        return 'To do' #Todo: Item not in room message
+
+        if tokens[1] not in item_synonyms:
+            return f'There is no {tokens[1]} in the room.' #Possibly replace with 'there is no such item here'.
+        ids = lookup_synonyms(tokens[1], world.current_room.items + [item.id for item in world.player.inventory])
+        if ids:
+            return world.describe_item(world.items[ids[0]])
+        return f'There is no {tokens[1]} in the room.'
 
 class Attack(Action):
     def understands(self, raw_text: str, tokens: list[str]) -> bool:
@@ -132,3 +136,5 @@ def handle(raw_text: str, world: World) -> str:
         return "I don't understand that."
     except KeyError:
         return "I don't understand that."
+    except IndexError:
+        return ''

@@ -1,10 +1,11 @@
 items:
-  lantern: { name: 'brass lantern', description: 'The batteries are charged.' }
-  rusty_key: { name: 'rusty key', description: 'Might open something.' }
+  lantern: { name: 'brass lantern', description: 'The batteries are charged.', synonyms: ['lantern', 'brass', 'lamp']}
+  rusty_key: { name: 'rusty key', description: 'Might open something.', synonyms: ['key', 'rusty', 'rusty_key']}
+  golden_key: {name: 'golden key', description: 'It is heavy and beautifully crafted.', synonyms: ['key', 'gold', 'golden', 'gold_key', 'golden_key']}
 
 weapons:
-  sword: { name: 'ornate sword', description: 'A sword of great antiquity.', level_multiplier: 1.0, damage_multiplier: 4.0}
-  knife: {name: 'old knife', description: 'An old knife with a worn blade.', level_multiplier: 1.1, damage_multiplier: 2.0}
+  sword: { name: 'ornate sword', description: 'A sword of great antiquity.', synonyms: ['sword', 'ornate'], level_multiplier: 1.0, damage_multiplier: 4.0}
+  knife: {name: 'old knife', description: 'An old knife with a worn blade.', synonyms: ['knife', 'old'], level_multiplier: 1.1, damage_multiplier: 2.0}
 
 rooms:
   cellar: {
@@ -28,7 +29,7 @@ rooms:
     short_description: 'A dark cave',
     long_description: 'A dark cave. Several stalctites hang overhead.',
     exits: { w: cellar },
-    items: [ ],
+    items: [ golden_key ],
     non_playable_characters: [ troll, assassin ]
   }
 

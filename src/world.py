@@ -5,6 +5,8 @@ from enum import Enum
 
 log = logging.getLogger(__name__)
 
+item_synonyms: dict[str, list[str]] = {}
+
 
 class Direction(Enum):
     north = 'n'
@@ -23,6 +25,7 @@ class Item:
     id: str
     name: str
     description: str
+    synonyms: list[str]
     #Todo: Multiple descriptions, weight, activation?
 
 @dataclass(frozen=True)
@@ -130,6 +133,14 @@ class World:
         return f'{item.name}\n{item.description}'
 
     def pick_up(self, item: str) -> Item:
+        if item not in item_synonyms and item != 'all':
+            raise ValueError(f'There is no {item} in the room.')
+
+        ids = lookup_synonyms(item, self.current_room.items)
+        # ids = [id for id in item_synonyms[item] if id in self.current_room.items] if item != 'all' else []
+
+        if ids:
+            item = ids[0]
         i = self.current_room.pick_up(item)
         if i:
             self.player.inventory.append(self.items[i])
@@ -140,6 +151,12 @@ class World:
             raise ValueError(f'There is no {item} in the room.')
 
     def drop_item(self, item: str) -> Item:
+        if item not in item_synonyms and item != 'all':
+            raise ValueError(f'There is no {item} in your inventory.')
+        current_item = [i.id for i in self.player.inventory]
+        ids = lookup_synonyms(item, current_item)
+        if ids:
+            item = ids[0]
         if item in self.items:
             current_item = self.items[item]
             if current_item in self.player.inventory:
@@ -158,6 +175,16 @@ class World:
             raise ValueError(f'You cannot go {direction.name} from here.')
 
 
+def populate_item_synonyms(item: Item):
+    for synonym in item.synonyms:
+        if synonym in item_synonyms:
+            item_synonyms[synonym].append(item.id)
+        else:
+            item_synonyms[synonym] = [item.id]
+
+def lookup_synonyms(s: str, synonym_scope: list[str]) -> list[str]:
+    return  [id for id in item_synonyms[s] if id in synonym_scope] if s != 'all' else []
+
 def load_world(path: str) -> World:
     with open(path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
@@ -169,7 +196,10 @@ def load_world(path: str) -> World:
     npcs = {k: Npc(k, **v) for k, v in raw.get("npcs", {}).items()}
     initial_room = rooms[raw.get("initial_room")]
     log.info(f"Loaded {len(items)} items from {path}")
-    return World(items=items | weapons, weapons=weapons, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
+    world = World(items=items | weapons, weapons=weapons, rooms=rooms, current_room=initial_room, player=Player([]), non_playable_characters=npcs)
+    for item in world.items.values():
+        populate_item_synonyms(item)
+    return world
 
 
 if __name__ == "__main__":
