@@ -4,8 +4,10 @@ import pytest
 
 from world import *
 
+
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
+
 
 
 def test_loads_basic_config():

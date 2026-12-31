@@ -1,0 +1,23 @@
+Movement:
+  synonyms: [north, n, northeast, ne, east, e, southeast, se, south, s, southwest, sw, west, w, northwest, nw]
+  combat: true
+
+PickUp:
+  synonyms: [take, pickup, get, grab]
+  combat: false
+
+Drop:
+  synonyms: [drop, discard]
+  combat: false
+
+CheckInventory:
+  synonyms: [inventory, inv]
+  combat: true
+
+LookAround:
+  synonyms: [look, examine, inspect]
+  combat: false
+
+Attack:
+  synonyms: [attack, stab, kill, fight]
+  combat: true

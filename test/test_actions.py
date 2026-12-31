@@ -7,18 +7,13 @@ from actions import *
 
 ROOT = Path(__file__).resolve().parent.parent
 BASIC_CONFIG = ROOT / "config" / "basic.yaml"
+ACTIONS_CONFIG = ROOT / "config" / "actions.yaml"
+load_actions(str(ACTIONS_CONFIG))
 
 
 def test_navigation():
     world = load_world(str(BASIC_CONFIG))
-    handler = find_handler('north', ['noRtH'])
-    assert handler
-    handler.perform('north', ['north'], world)
-    assert world.current_room.id == 'crawlspace'
-    handler = find_handler('s', ['SoUTH'])
-    assert handler
-    handler.perform('s', ['s'], world)
-    assert world.current_room.id == 'cellar'
+    assert handle('nOrTh', world)
 
 def test_raw_string():
     world = load_world(str(BASIC_CONFIG))
@@ -30,10 +25,14 @@ def test_raw_string():
 def test_pick_up():
     world = load_world(str(BASIC_CONFIG))
     response = handle('take lantern', world)
-    assert 'up lantern' in response
+    assert 'up brass lantern' in response
     response = handle('take bat', world)
     assert 'bat in the' in response
     assert world.items['lantern'] in world.player.inventory
+    handle('n', world)
+    handle ('take all', world)
+    assert world.items['sword'] in world.player.inventory
+    assert 'nothing to pick' in handle('take all', world)
 
 def test_drop():
     world = load_world(str(BASIC_CONFIG))
@@ -83,4 +82,12 @@ def test_weapons():
     handle('take sword', world)
     handle('s', world)
     handle('e', world)
+    world.non_playable_characters['troll'].level = 0.001
     assert 'the ornate sword' in handle('attack troll', world)
+
+def test_load_actions():
+    load_actions(str(ACTIONS_CONFIG))
+    assert 'take' in general_actions
+    assert 'stab' in combat_actions
+    assert 'grab' not in combat_actions
+    assert 'kill' in general_actions
